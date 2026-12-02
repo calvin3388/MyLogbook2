@@ -590,6 +590,10 @@
     closeSessionModal();
     renderProfileStrip();
     renderLogbook();
+    if(autoStartPending){
+      autoStartPending = false;
+      if(!tracking.active) startTrip();
+    }
   }
 
   function renderProfileStrip(){
@@ -745,6 +749,8 @@
   }
 
   let pendingTrip = null;
+  // Shortcut support: opening the page with #start begins a trip once the session is confirmed
+  let autoStartPending = (location.hash === '#start');
 
   function stopTrip(){
     if(tracking.watchId !== null){
@@ -1163,6 +1169,14 @@
   });
 
   setInterval(()=>{ if(tracking.active) renderTripCard(); }, 1000);
+
+  window.addEventListener('hashchange', ()=>{
+    if(location.hash === '#start' && !tracking.active){
+      if($('sessionModal').classList.contains('hidden')) startTrip(); else autoStartPending = true;
+    } else if(location.hash === '#stop' && tracking.active){
+      stopTrip();
+    }
+  });
 
   loadData();
 })();
